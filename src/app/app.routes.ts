@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guards';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 
 export const routes: Routes = [
@@ -40,6 +41,42 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/wishlist/wishlist-page.component').then(
             (m) => m.WishlistPageComponent,
+          ),
+      },
+      {
+        path: 'checkout',
+        title: 'Checkout',
+        loadComponent: () =>
+          import('./features/checkout/checkout-page.component').then(
+            (m) => m.CheckoutPageComponent,
+          ),
+      },
+      {
+        path: 'auth',
+        loadChildren: () =>
+          import('./features/authentication/auth.routes').then((m) => m.AUTH_ROUTES),
+      },
+      {
+        path: 'profile',
+        title: 'My Profile',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/profile/profile-page.component').then((m) => m.ProfilePageComponent),
+      },
+      {
+        path: 'orders',
+        title: 'Order History',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/orders/orders-page.component').then((m) => m.OrdersPageComponent),
+      },
+      {
+        path: 'orders/:id',
+        title: 'Order Details',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/orders/order-details-page.component').then(
+            (m) => m.OrderDetailsPageComponent,
           ),
       },
       {

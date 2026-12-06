@@ -1,0 +1,396 @@
+<section class="container page-section">
+  <app-breadcrumbs
+    [items]="[
+      { label: 'Home', link: '/' },
+      { label: 'Cart', link: '/cart' },
+      { label: 'Checkout' },
+    ]"
+  />
+
+  <h1 class="checkout-title">Checkout</h1>
+
+  <!-- 5-Step Progress Indicator -->
+  <ol class="stepper" aria-label="Checkout progress">
+    @for (label of steps; track label; let idx = $index) {
+      @let stepNum = idx + 1;
+      <li
+        class="stepper__item"
+        [class.active]="currentStep() === stepNum"
+        [class.done]="currentStep() > stepNum"
+      >
+        <span class="stepper__num">
+          @if (currentStep() > stepNum) {
+            <lucide-icon [img]="CheckCircle2" [size]="16" />
+          } @else {
+            {{ stepNum }}
+          }
+        </span>
+        <span class="stepper__label">{{ label }}</span>
+      </li>
+    }
+  </ol>
+
+  @if (cartStore.isEmpty() && currentStep() < 5) {
+    <app-empty-state
+      title="Your cart is empty"
+      description="Add items to your shopping cart before proceeding to checkout."
+      actionLabel="Browse Products"
+      actionLink="/products"
+    />
+  } @else if (currentStep() === 5 && confirmedOrder(); as order) {
+    <!-- Step 5: Order Confirmation -->
+    <div class="card confirm-card">
+      <div class="confirm-card__icon" aria-hidden="true">
+        <lucide-icon [img]="CheckCircle2" [size]="42" />
+      </div>
+      <h2>Thank you! Your order is confirmed.</h2>
+      <p class="confirm-card__number">Order Number: <strong>{{ order.orderNumber }}</strong></p>
+      <p class="confirm-card__desc">
+        We've received your order for <strong>{{ order.total | currencyFormat }}</strong> and will
+        send shipping updates to <strong>{{ order.customerEmail }}</strong>.
+      </p>
+
+      <div class="confirm-card__summary">
+        <div>
+          <h3>Shipping To</h3>
+          <p>{{ order.shippingAddress.fullName }}</p>
+          <p>{{ order.shippingAddress.street }} {{ order.shippingAddress.apartment }}</p>
+          <p>
+            {{ order.shippingAddress.city }}, {{ order.shippingAddress.state }}
+            {{ order.shippingAddress.postalCode }}
+          </p>
+        </div>
+        <div>
+          <h3>Items ({{ order.items.length }})</h3>
+          @for (item of order.items; track item.sku + item.productName) {
+            <p>{{ item.quantity }}× {{ item.productName }} — {{ item.lineTotal | currencyFormat }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="confirm-card__actions">
+        @if (authStore.isAuthenticated()) {
+          <a [routerLink]="['/orders', order.id]" class="btn btn--primary btn--lg">View Order Details</a>
+        }
+        <a routerLink="/products" class="btn btn--accent btn--lg">Continue Shopping</a>
+      </div>
+    </div>
+  } @else {
+    <div class="checkout-layout">
+      <div class="checkout-main card">
+        <!-- STEP 1: SHIPPING -->
+        @if (currentStep() === 1) {
+          <h2 class="step-heading">1. Shipping Information</h2>
+
+          @if (authStore.user()?.addresses?.length) {
+            <div class="saved-addresses">
+              <span class="saved-addresses__label">Use a saved address:</span>
+              <div class="saved-addresses__list">
+                @for (addr of authStore.user()!.addresses; track addr.id) {
+                  <button
+                    type="button"
+                    class="saved-addr-btn"
+                    (click)="applySavedAddress(addr)"
+                  >
+                    <lucide-icon [img]="MapPin" [size]="14" aria-hidden="true" />
+                    <strong>{{ addr.label }}</strong> — {{ addr.street }}, {{ addr.city }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <form [formGroup]="shippingForm" class="form-grid" novalidate>
+            <div class="form-field">
+              <label for="ship-name" class="form-field__label">Full Name <span class="required">*</span></label>
+              <input id="ship-name" type="text" formControlName="fullName" class="form-field__input"
+                [class.form-field__input--error]="isInvalid('fullName')" />
+              @if (isInvalid('fullName')) {
+                <span class="form-field__error">Full name is required.</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="ship-phone" class="form-field__label">Phone Number <span class="required">*</span></label>
+              <input id="ship-phone" type="tel" formControlName="phone" class="form-field__input"
+                [class.form-field__input--error]="isInvalid('phone')" />
+              @if (isInvalid('phone')) {
+                <span class="form-field__error">Valid phone number is required.</span>
+              }
+            </div>
+
+            <div class="form-field form-grid__full">
+              <label for="ship-street" class="form-field__label">Street Address <span class="required">*</span></label>
+              <input id="ship-street" type="text" formControlName="street" class="form-field__input"
+                [class.form-field__input--error]="isInvalid('street')" />
+              @if (isInvalid('street')) {
+                <span class="form-field__error">Street address is required.</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="ship-apt" class="form-field__label">Apartment / Suite (Optional)</label>
+              <input id="ship-apt" type="text" formControlName="apartment" class="form-field__input" />
+            </div>
+
+            <div class="form-field">
+              <label for="ship-city" class="form-field__label">City <span class="required">*</span></label>
+              <input id="ship-city" type="text" formControlName="city" class="form-field__input"
+                [class.form-field__input--error]="isInvalid('city')" />
+              @if (isInvalid('city')) {
+                <span class="form-field__error">City is required.</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="ship-state" class="form-field__label">State / Province <span class="required">*</span></label>
+              <input id="ship-state" type="text" formControlName="state" class="form-field__input"
+                [class.form-field__input--error]="isInvalid('state')" />
+              @if (isInvalid('state')) {
+                <span class="form-field__error">State is required.</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="ship-zip" class="form-field__label">Postal Code <span class="required">*</span></label>
+              <input id="ship-zip" type="text" formControlName="postalCode" class="form-field__input"
+                [class.form-field__input--error]="isInvalid('postalCode')" />
+              @if (isInvalid('postalCode')) {
+                <span class="form-field__error">Postal code is required.</span>
+              }
+            </div>
+          </form>
+        }
+
+        <!-- STEP 2: DELIVERY METHOD -->
+        @if (currentStep() === 2) {
+          <h2 class="step-heading">2. Delivery Method</h2>
+          <div class="option-list" role="radiogroup" aria-label="Delivery method">
+            @for (method of deliveryMethods; track method.id) {
+              <button
+                type="button"
+                class="option-card"
+                role="radio"
+                [attr.aria-checked]="cartStore.deliveryMethod() === method.id"
+                [class.selected]="cartStore.deliveryMethod() === method.id"
+                (click)="selectDelivery(method.id)"
+              >
+                <div class="option-card__left">
+                  <lucide-icon [img]="Truck" [size]="20" aria-hidden="true" />
+                  <div>
+                    <strong>{{ method.name }}</strong>
+                    <p>{{ method.description }} · {{ method.estimatedDays }}</p>
+                  </div>
+                </div>
+                <span class="option-card__price">
+                  @if (method.id === 'pickup' || (method.id === 'standard' && cartStore.totals().freeShippingRemaining === 0)) {
+                    Free
+                  } @else {
+                    {{ method.cost | currencyFormat }}
+                  }
+                </span>
+              </button>
+            }
+          </div>
+        }
+
+        <!-- STEP 3: SIMULATED PAYMENT -->
+        @if (currentStep() === 3) {
+          <h2 class="step-heading">3. Payment Method</h2>
+
+          <div class="sim-notice" role="note">
+            <lucide-icon [img]="ShieldCheck" [size]="18" aria-hidden="true" />
+            <span>
+              <strong>Simulated Checkout:</strong> Do not enter real payment card details. This demo
+              uses a simulated payment authorization.
+            </span>
+          </div>
+
+          <div class="option-list" role="radiogroup" aria-label="Payment method">
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              [attr.aria-checked]="paymentMethod() === 'card'"
+              [class.selected]="paymentMethod() === 'card'"
+              (click)="paymentMethod.set('card')"
+            >
+              <div class="option-card__left">
+                <lucide-icon [img]="CreditCard" [size]="20" aria-hidden="true" />
+                <div>
+                  <strong>Demo Credit / Debit Card</strong>
+                  <p>Simulated Visa ending in •••• 4242</p>
+                </div>
+              </div>
+              <span class="option-card__tag">Recommended</span>
+            </button>
+
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              [attr.aria-checked]="paymentMethod() === 'paypal'"
+              [class.selected]="paymentMethod() === 'paypal'"
+              (click)="paymentMethod.set('paypal')"
+            >
+              <div class="option-card__left">
+                <lucide-icon [img]="CreditCard" [size]="20" aria-hidden="true" />
+                <div>
+                  <strong>PayPal (Simulated)</strong>
+                  <p>Express sandbox authorization</p>
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              [attr.aria-checked]="paymentMethod() === 'apple-pay'"
+              [class.selected]="paymentMethod() === 'apple-pay'"
+              (click)="paymentMethod.set('apple-pay')"
+            >
+              <div class="option-card__left">
+                <lucide-icon [img]="CreditCard" [size]="20" aria-hidden="true" />
+                <div>
+                  <strong>Apple Pay (Simulated)</strong>
+                  <p>One-tap wallet checkout</p>
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              [attr.aria-checked]="paymentMethod() === 'cod'"
+              [class.selected]="paymentMethod() === 'cod'"
+              (click)="paymentMethod.set('cod')"
+            >
+              <div class="option-card__left">
+                <lucide-icon [img]="Truck" [size]="20" aria-hidden="true" />
+                <div>
+                  <strong>Cash on Delivery</strong>
+                  <p>Pay upon doorstep delivery</p>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          @if (paymentMethod() === 'card') {
+            <div class="form-field" style="margin-top: var(--space-4);">
+              <label for="card-holder" class="form-field__label">Name on Demo Card</label>
+              <input
+                id="card-holder"
+                type="text"
+                class="form-field__input"
+                [ngModel]="demoCardHolder()"
+                (ngModelChange)="demoCardHolder.set($event)"
+                placeholder="Alex Morgan"
+              />
+              <span class="form-field__hint">Simulated token •••• 4242 — no real card data is collected.</span>
+            </div>
+          }
+        }
+
+        <!-- STEP 4: ORDER REVIEW -->
+        @if (currentStep() === 4) {
+          <h2 class="step-heading">4. Review Your Order</h2>
+
+          <div class="review-grid">
+            <div class="review-box">
+              <h3>Shipping Address</h3>
+              <p>{{ shippingForm.value.fullName }}</p>
+              <p>{{ shippingForm.value.street }} {{ shippingForm.value.apartment }}</p>
+              <p>
+                {{ shippingForm.value.city }}, {{ shippingForm.value.state }}
+                {{ shippingForm.value.postalCode }}
+              </p>
+              <p>{{ shippingForm.value.phone }}</p>
+            </div>
+            <div class="review-box">
+              <h3>Delivery & Payment</h3>
+              <p><strong>Delivery:</strong> {{ cartStore.deliveryMethod() }}</p>
+              <p><strong>Payment:</strong> {{ paymentMethod() }} @if (paymentMethod() === 'card') { (•••• 4242) }</p>
+            </div>
+          </div>
+
+          <div class="review-items">
+            @for (item of cartStore.items(); track item.itemKey) {
+              <div class="review-item">
+                <img [src]="item.product.images[0]" [alt]="item.product.name" appImageFallback />
+                <div class="review-item__info">
+                  <strong>{{ item.product.name }}</strong>
+                  <span>Qty: {{ item.quantity }}</span>
+                </div>
+                <strong>{{ getEffectiveUnitPrice(item.product) * item.quantity | currencyFormat }}</strong>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Step Navigation -->
+        <div class="step-actions">
+          @if (currentStep() > 1) {
+            <button type="button" class="btn btn--outline" (click)="prevStep()">
+              <lucide-icon [img]="ArrowLeft" [size]="16" aria-hidden="true" />
+              Back
+            </button>
+          } @else {
+            <a routerLink="/cart" class="btn btn--ghost">Back to Cart</a>
+          }
+
+          @if (currentStep() < 4) {
+            <button type="button" class="btn btn--primary btn--lg" (click)="nextStep()">
+              Continue
+              <lucide-icon [img]="ArrowRight" [size]="16" aria-hidden="true" />
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn btn--accent btn--lg"
+              [disabled]="ordersStore.loading()"
+              (click)="placeOrder()"
+            >
+              {{ ordersStore.loading() ? 'Placing Order...' : 'Place Order' }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Sidebar Summary -->
+      <aside class="card checkout-summary" aria-label="Checkout summary">
+        <h2>Order Summary</h2>
+
+        @if (!cartStore.coupon()) {
+          <form class="coupon-row" (ngSubmit)="applyCoupon()">
+            <label for="chk-coupon" class="sr-only">Promo code</label>
+            <input
+              id="chk-coupon"
+              type="text"
+              class="form-field__input"
+              placeholder="Promo code"
+              [ngModel]="couponInput()"
+              (ngModelChange)="couponInput.set($event)"
+              name="chkCoupon"
+            />
+            <button type="submit" class="btn btn--outline btn--sm">Apply</button>
+          </form>
+        }
+
+        <dl class="summary-list">
+          <div><dt>Items ({{ cartStore.totals().itemCount }})</dt><dd>{{ cartStore.totals().subtotal | currencyFormat }}</dd></div>
+          @if (cartStore.totals().discount > 0) {
+            <div class="discount"><dt>Discount ({{ cartStore.coupon()?.code }})</dt><dd>-{{ cartStore.totals().discount | currencyFormat }}</dd></div>
+          }
+          <div>
+            <dt>Shipping</dt>
+            <dd>{{ cartStore.totals().shipping === 0 ? 'Free' : (cartStore.totals().shipping | currencyFormat) }}</dd>
+          </div>
+          <div><dt>Estimated Tax</dt><dd>{{ cartStore.totals().tax | currencyFormat }}</dd></div>
+          <div class="total"><dt>Total</dt><dd>{{ cartStore.totals().total | currencyFormat }}</dd></div>
+        </dl>
+      </aside>
+    </div>
+  }
+</section>
