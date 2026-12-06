@@ -1,0 +1,191 @@
+<section class="container page-section">
+  <app-breadcrumbs [items]="[{ label: 'Home', link: '/' }, { label: 'Shopping Cart' }]" />
+
+  <div class="section-header">
+    <div>
+      <h1 class="section-header__title">Shopping Cart</h1>
+      @if (!cartStore.isEmpty()) {
+        <p class="section-header__subtitle">
+          {{ cartStore.totals().itemCount }} item(s) in your bag
+        </p>
+      }
+    </div>
+    @if (!cartStore.isEmpty()) {
+      <button type="button" class="btn btn--ghost btn--sm" (click)="cartStore.clear()">
+        Clear Cart
+      </button>
+    }
+  </div>
+
+  @if (cartStore.isEmpty()) {
+    <app-empty-state
+      title="Your shopping cart is empty"
+      description="Explore our curated catalog to find electronics, apparel, and everyday essentials."
+      actionLabel="Start Shopping"
+      actionLink="/products"
+    />
+  } @else {
+    <!-- Free shipping notice -->
+    <div class="shipping-banner" role="status">
+      <lucide-icon [img]="Truck" [size]="18" aria-hidden="true" />
+      @if (cartStore.totals().freeShippingRemaining > 0) {
+        <span>
+          Add <strong>{{ cartStore.totals().freeShippingRemaining | currencyFormat }}</strong> more
+          to unlock <strong>Free Standard Shipping</strong>.
+        </span>
+      } @else {
+        <span>You've unlocked <strong>Free Standard Shipping</strong> on this order!</span>
+      }
+    </div>
+
+    <div class="cart-layout">
+      <!-- Items List -->
+      <div class="cart-items">
+        @for (item of cartStore.items(); track item.itemKey) {
+          <article class="cart-item">
+            <a [routerLink]="['/products', item.product.slug]" class="cart-item__media">
+              <img
+                [src]="item.product.images[0]"
+                [alt]="item.product.name"
+                appImageFallback
+              />
+            </a>
+
+            <div class="cart-item__details">
+              <span class="cart-item__brand">{{ item.product.brand }}</span>
+              <h2 class="cart-item__title">
+                <a [routerLink]="['/products', item.product.slug]">{{ item.product.name }}</a>
+              </h2>
+
+              @if (item.selectedVariant?.color || item.selectedVariant?.size) {
+                <div class="cart-item__variants">
+                  @if (item.selectedVariant?.color) {
+                    <span class="variant-tag">Color: {{ item.selectedVariant!.color }}</span>
+                  }
+                  @if (item.selectedVariant?.size) {
+                    <span class="variant-tag">Size: {{ item.selectedVariant!.size }}</span>
+                  }
+                </div>
+              }
+
+              <p class="cart-item__unit">
+                {{ unitPrice(item) | currencyFormat }} each
+              </p>
+            </div>
+
+            <div class="cart-item__controls">
+              <app-quantity-selector
+                [value]="item.quantity"
+                [min]="1"
+                [max]="item.product.stock"
+                [ariaLabel]="'Quantity for ' + item.product.name"
+                (valueChange)="cartStore.updateQuantity(item.itemKey, $event)"
+              />
+
+              <span class="cart-item__total">{{ lineTotal(item) | currencyFormat }}</span>
+
+              <button
+                type="button"
+                class="cart-item__remove"
+                [attr.aria-label]="'Remove ' + item.product.name"
+                (click)="cartStore.removeItem(item.itemKey)"
+              >
+                <lucide-icon [img]="Trash2" [size]="17" />
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+
+      <!-- Order Summary -->
+      <aside class="summary-card" aria-label="Order summary">
+        <h2 class="summary-card__title">Order Summary</h2>
+
+        <!-- Coupon Form -->
+        <div class="coupon-box">
+          @if (cartStore.coupon(); as activeCoupon) {
+            <div class="coupon-active">
+              <div class="coupon-active__info">
+                <lucide-icon [img]="Tag" [size]="15" aria-hidden="true" />
+                <div>
+                  <strong>{{ activeCoupon.code }}</strong>
+                  <span>{{ activeCoupon.description }}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="coupon-active__remove"
+                aria-label="Remove coupon"
+                (click)="cartStore.removeCoupon()"
+              >
+                <lucide-icon [img]="X" [size]="15" />
+              </button>
+            </div>
+          } @else {
+            <form class="coupon-form" (ngSubmit)="applyCoupon()">
+              <label for="coupon-code" class="sr-only">Coupon code</label>
+              <input
+                id="coupon-code"
+                type="text"
+                class="form-field__input"
+                placeholder="Promo code (e.g. WELCOME10)"
+                [ngModel]="couponInput()"
+                (ngModelChange)="couponInput.set($event)"
+                name="coupon"
+              />
+              <button
+                type="submit"
+                class="btn btn--outline"
+                [disabled]="cartStore.couponLoading()"
+              >
+                Apply
+              </button>
+            </form>
+            @if (couponFeedback()) {
+              <p class="coupon-error" role="alert">{{ couponFeedback() }}</p>
+            }
+            <p class="coupon-hint">Try: <code>WELCOME10</code>, <code>SPHERE25</code>, or <code>VIP20</code></p>
+          }
+        </div>
+
+        <dl class="summary-rows">
+          <div class="summary-row">
+            <dt>Subtotal</dt>
+            <dd>{{ cartStore.totals().subtotal | currencyFormat }}</dd>
+          </div>
+          @if (cartStore.totals().discount > 0) {
+            <div class="summary-row summary-row--discount">
+              <dt>Discount</dt>
+              <dd>-{{ cartStore.totals().discount | currencyFormat }}</dd>
+            </div>
+          }
+          <div class="summary-row">
+            <dt>Shipping</dt>
+            <dd>
+              @if (cartStore.totals().shipping === 0) {
+                <span class="free-label">Free</span>
+              } @else {
+                {{ cartStore.totals().shipping | currencyFormat }}
+              }
+            </dd>
+          </div>
+          <div class="summary-row">
+            <dt>Estimated Tax (8%)</dt>
+            <dd>{{ cartStore.totals().tax | currencyFormat }}</dd>
+          </div>
+          <div class="summary-row summary-row--total">
+            <dt>Total</dt>
+            <dd>{{ cartStore.totals().total | currencyFormat }}</dd>
+          </div>
+        </dl>
+
+        <a routerLink="/checkout" class="btn btn--accent btn--lg btn--full">
+          Proceed to Checkout
+          <lucide-icon [img]="ArrowRight" [size]="18" aria-hidden="true" />
+        </a>
+
+        <a routerLink="/products" class="btn btn--ghost btn--full">Continue Shopping</a>
+      </aside>
+    </div>
+  }
+</section>

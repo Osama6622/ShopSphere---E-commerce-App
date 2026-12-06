@@ -1,0 +1,240 @@
+<section class="container page-section">
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  @if (loading()) {
+    <app-skeleton-loader variant="lines" [count]="8" />
+  } @else if (!product()) {
+    <app-empty-state
+      title="Product unavailable"
+      description="This item may have been removed or is no longer available in our catalog."
+      actionLabel="Browse Catalog"
+      actionLink="/products"
+    />
+  } @else {
+    @let item = product()!;
+    <div class="pdp-grid">
+      <!-- Image Gallery -->
+      <div class="gallery">
+        <div class="gallery__main">
+          <img
+            [src]="activeImage()"
+            [alt]="item.name"
+            appImageFallback
+            class="gallery__main-img"
+          />
+          @if (discountPct() > 0) {
+            <span class="gallery__badge">-{{ discountPct() }}% OFF</span>
+          }
+        </div>
+
+        @if (item.images.length > 1) {
+          <div class="gallery__thumbs" role="list" aria-label="Product images">
+            @for (img of item.images; track img; let idx = $index) {
+              <button
+                type="button"
+                class="gallery__thumb"
+                [class.active]="idx === activeImageIndex()"
+                [attr.aria-label]="'View image ' + (idx + 1)"
+                (click)="selectImage(idx)"
+              >
+                <img [src]="img" [alt]="item.name + ' thumbnail ' + (idx + 1)" appImageFallback />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Product Information -->
+      <div class="pdp-info">
+        <div class="pdp-info__eyebrow">
+          <span class="pdp-info__brand">{{ item.brand }}</span>
+          <span class="pdp-info__sku">SKU: {{ item.sku }}</span>
+        </div>
+
+        <h1 class="pdp-info__title">{{ item.name }}</h1>
+
+        <div class="pdp-info__rating">
+          <app-rating-stars [rating]="item.rating" [reviewCount]="item.reviewCount" [size]="16" />
+          <span class="pdp-info__category">{{ item.categoryName }}</span>
+        </div>
+
+        <div class="pdp-info__pricing">
+          <span class="pdp-info__price">{{ effectivePrice() | currencyFormat }}</span>
+          @if (discountPct() > 0) {
+            <span class="pdp-info__compare">{{ item.price | currencyFormat }}</span>
+            <span class="pdp-info__savings">
+              Save {{ item.price - effectivePrice() | currencyFormat }}
+            </span>
+          }
+        </div>
+
+        <p class="pdp-info__desc">{{ item.description }}</p>
+
+        <!-- Stock Indicator -->
+        <div class="stock-pill" [class.stock-pill--oos]="item.stock <= 0">
+          @if (item.stock > 10) {
+            <lucide-icon [img]="CheckCircle2" [size]="16" aria-hidden="true" />
+            <span>In Stock ({{ item.stock }} available)</span>
+          } @else if (item.stock > 0) {
+            <lucide-icon [img]="AlertCircle" [size]="16" aria-hidden="true" />
+            <span>Low Stock — Only {{ item.stock }} left</span>
+          } @else {
+            <lucide-icon [img]="AlertCircle" [size]="16" aria-hidden="true" />
+            <span>Currently Out of Stock</span>
+          }
+        </div>
+
+        <!-- Variants -->
+        @if (item.variants?.colors?.length) {
+          <div class="variant-group">
+            <span class="variant-group__label">
+              Color: <strong>{{ selectedColor() }}</strong>
+            </span>
+            <div class="swatch-list" role="radiogroup" aria-label="Select color">
+              @for (color of item.variants!.colors!; track color.name) {
+                <button
+                  type="button"
+                  class="swatch"
+                  [class.active]="selectedColor() === color.name"
+                  [attr.aria-label]="color.name"
+                  [attr.aria-checked]="selectedColor() === color.name"
+                  role="radio"
+                  (click)="selectedColor.set(color.name)"
+                >
+                  <span class="swatch__dot" [style.background]="color.hex"></span>
+                  <span>{{ color.name }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (item.variants?.sizes?.length) {
+          <div class="variant-group">
+            <span class="variant-group__label">
+              Size: <strong>{{ selectedSize() }}</strong>
+            </span>
+            <div class="size-list" role="radiogroup" aria-label="Select size">
+              @for (size of item.variants!.sizes!; track size) {
+                <button
+                  type="button"
+                  class="size-pill"
+                  [class.active]="selectedSize() === size"
+                  [attr.aria-checked]="selectedSize() === size"
+                  role="radio"
+                  (click)="selectedSize.set(size)"
+                >
+                  {{ size }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Actions -->
+        <div class="pdp-actions">
+          <app-quantity-selector
+            [value]="quantity()"
+            [min]="1"
+            [max]="item.stock > 0 ? item.stock : 1"
+            [disabled]="item.stock <= 0"
+            (valueChange)="quantity.set($event)"
+          />
+
+          <button
+            type="button"
+            class="btn btn--accent btn--lg pdp-actions__cart"
+            [disabled]="item.stock <= 0"
+            (click)="addToCart()"
+          >
+            <lucide-icon [img]="ShoppingBag" [size]="18" aria-hidden="true" />
+            {{ item.stock > 0 ? 'Add to Cart' : 'Out of Stock' }}
+          </button>
+
+          <button
+            type="button"
+            class="btn btn--outline btn--lg"
+            [class.wish-active]="isWishlisted()"
+            [attr.aria-pressed]="isWishlisted()"
+            (click)="toggleWishlist()"
+          >
+            <lucide-icon [img]="Heart" [size]="18" aria-hidden="true" />
+            {{ isWishlisted() ? 'Saved' : 'Wishlist' }}
+          </button>
+        </div>
+
+        <!-- Guarantees -->
+        <div class="pdp-perks">
+          <div class="pdp-perk">
+            <lucide-icon [img]="Truck" [size]="16" aria-hidden="true" />
+            <span>Free standard shipping over $120</span>
+          </div>
+          <div class="pdp-perk">
+            <lucide-icon [img]="RotateCcw" [size]="16" aria-hidden="true" />
+            <span>30-day free returns & exchanges</span>
+          </div>
+          <div class="pdp-perk">
+            <lucide-icon [img]="ShieldCheck" [size]="16" aria-hidden="true" />
+            <span>2-year ShopSphere hardware protection</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <section class="pdp-section">
+      <div class="section-header">
+        <div>
+          <span class="section-header__eyebrow">Verified Feedback</span>
+          <h2 class="section-header__title">Customer Reviews ({{ item.reviewCount }})</h2>
+        </div>
+      </div>
+
+      @if (item.reviews.length > 0) {
+        <div class="reviews-grid">
+          @for (rev of item.reviews; track rev.id) {
+            <article class="review-card">
+              <div class="review-card__top">
+                <app-rating-stars [rating]="rev.rating" [showValue]="false" [size]="14" />
+                <span class="review-card__date">{{ rev.createdAt | date: 'mediumDate' }}</span>
+              </div>
+              <h3 class="review-card__title">{{ rev.title }}</h3>
+              <p class="review-card__comment">{{ rev.comment }}</p>
+              <div class="review-card__author">
+                <strong>{{ rev.authorName }}</strong>
+                @if (rev.verifiedPurchase) {
+                  <span class="verified-tag">Verified Purchase</span>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="card review-summary-box">
+          <p>
+            Rated <strong>{{ item.rating.toFixed(1) }} / 5.0</strong> across
+            <strong>{{ item.reviewCount }}</strong> verified customer ratings. Detailed written
+            reviews will appear here as customers share feedback.
+          </p>
+        </div>
+      }
+    </section>
+
+    <!-- Related Products -->
+    @if (relatedProducts().length > 0) {
+      <section class="pdp-section">
+        <div class="section-header">
+          <div>
+            <span class="section-header__eyebrow">You May Also Like</span>
+            <h2 class="section-header__title">Related Products</h2>
+          </div>
+        </div>
+        <div class="related-grid">
+          @for (rel of relatedProducts(); track rel.id) {
+            <app-product-card [product]="rel" />
+          }
+        </div>
+      </section>
+    }
+  }
+</section>

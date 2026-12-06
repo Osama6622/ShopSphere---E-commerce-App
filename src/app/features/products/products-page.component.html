@@ -1,0 +1,199 @@
+<section class="container page-section">
+  <app-breadcrumbs [items]="[{ label: 'Home', link: '/' }, { label: 'Products' }]" />
+
+  <div class="catalog-header">
+    <div>
+      <h1 class="catalog-header__title">Shop All Products</h1>
+      <p class="catalog-header__count">
+        Showing {{ productsStore.catalogPage().items.length }} of
+        {{ productsStore.catalogPage().total }} curated products
+      </p>
+    </div>
+
+    <div class="catalog-header__controls">
+      <div class="catalog-search">
+        <label for="catalog-search-input" class="sr-only">Search catalog</label>
+        <lucide-icon [img]="Search" [size]="16" class="catalog-search__icon" aria-hidden="true" />
+        <input
+          id="catalog-search-input"
+          type="search"
+          [formControl]="searchControl"
+          placeholder="Search products, brands..."
+          class="catalog-search__input"
+        />
+      </div>
+
+      <div class="catalog-sort">
+        <label for="sort-select" class="sr-only">Sort products</label>
+        <select
+          id="sort-select"
+          class="form-field__select"
+          [ngModel]="filters().sort ?? 'popularity'"
+          (ngModelChange)="onSortChange($event)"
+        >
+          <option value="popularity">Sort: Most Popular</option>
+          <option value="newest">Sort: Newest</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Highest Rated</option>
+        </select>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn--outline mobile-filter-btn"
+        [attr.aria-expanded]="mobileFiltersOpen()"
+        (click)="mobileFiltersOpen.set(!mobileFiltersOpen())"
+      >
+        <lucide-icon [img]="SlidersHorizontal" [size]="16" aria-hidden="true" />
+        Filters
+      </button>
+    </div>
+  </div>
+
+  <div class="catalog-layout">
+    <!-- Filter Sidebar -->
+    <aside
+      class="filters-panel"
+      [class.filters-panel--open]="mobileFiltersOpen()"
+      aria-label="Product filters"
+    >
+      <div class="filters-panel__head">
+        <h2>Filters</h2>
+        <div class="filters-panel__head-actions">
+          @if (hasActiveFilters()) {
+            <button type="button" class="link-btn" (click)="clearFilters()">Reset all</button>
+          }
+          <button
+            type="button"
+            class="close-filters-btn"
+            aria-label="Close filters"
+            (click)="mobileFiltersOpen.set(false)"
+          >
+            <lucide-icon [img]="X" [size]="18" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div class="filter-group">
+        <h3 class="filter-group__title">Category</h3>
+        <div class="filter-list">
+          <button
+            type="button"
+            class="filter-option"
+            [class.active]="!filters().categoryId"
+            (click)="onCategoryChange('')"
+          >
+            <span>All Categories</span>
+          </button>
+          @for (cat of productsStore.categories(); track cat.id) {
+            <button
+              type="button"
+              class="filter-option"
+              [class.active]="filters().categoryId === cat.id"
+              (click)="onCategoryChange(cat.id)"
+            >
+              <span>{{ cat.name }}</span>
+              <span class="filter-option__count">{{ cat.productCount ?? 0 }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Price Range -->
+      <div class="filter-group">
+        <h3 class="filter-group__title">Price Range ($)</h3>
+        <div class="price-inputs">
+          <div>
+            <label for="min-price" class="sr-only">Minimum price</label>
+            <input
+              id="min-price"
+              type="number"
+              min="0"
+              placeholder="Min"
+              class="form-field__input"
+              [value]="filters().minPrice ?? ''"
+              (change)="onPriceChange('minPrice', $event)"
+            />
+          </div>
+          <span class="price-sep">–</span>
+          <div>
+            <label for="max-price" class="sr-only">Maximum price</label>
+            <input
+              id="max-price"
+              type="number"
+              min="0"
+              placeholder="Max"
+              class="form-field__input"
+              [value]="filters().maxPrice ?? ''"
+              (change)="onPriceChange('maxPrice', $event)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Brand -->
+      <div class="filter-group">
+        <h3 class="filter-group__title">Brand</h3>
+        <label for="brand-select" class="sr-only">Filter by brand</label>
+        <select
+          id="brand-select"
+          class="form-field__select"
+          [ngModel]="filters().brand ?? ''"
+          (ngModelChange)="onBrandChange($event)"
+        >
+          <option value="">All Brands</option>
+          @for (brand of productsStore.brands(); track brand) {
+            <option [value]="brand">{{ brand }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Rating -->
+      <div class="filter-group">
+        <h3 class="filter-group__title">Minimum Rating</h3>
+        <div class="rating-chips">
+          @for (r of ratingOptions; track r) {
+            <button
+              type="button"
+              class="rating-chip"
+              [class.active]="filters().minRating === r"
+              (click)="onRatingChange(r)"
+            >
+              ★ {{ r }}+
+            </button>
+          }
+        </div>
+      </div>
+    </aside>
+
+    <!-- Results Grid -->
+    <div class="catalog-results">
+      @if (productsStore.error()) {
+        <app-error-state [message]="productsStore.error()!" (retry)="reload()" />
+      } @else if (productsStore.loading()) {
+        <app-skeleton-loader [count]="6" />
+      } @else if (productsStore.catalogPage().items.length === 0) {
+        <app-empty-state
+          title="No matching products"
+          description="Try adjusting your search keywords, category, or price range filters."
+          actionLabel="Clear All Filters"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <div class="catalog-grid">
+          @for (product of productsStore.catalogPage().items; track product.id) {
+            <app-product-card [product]="product" />
+          }
+        </div>
+
+        <app-pagination
+          [currentPage]="productsStore.catalogPage().page"
+          [totalPages]="productsStore.catalogPage().totalPages"
+          (pageChange)="onPageChange($event)"
+        />
+      }
+    </div>
+  </div>
+</section>

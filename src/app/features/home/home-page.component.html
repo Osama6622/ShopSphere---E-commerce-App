@@ -1,0 +1,275 @@
+<!-- Hero Banner -->
+<section class="hero">
+  <div class="container hero__grid">
+    <div class="hero__content">
+      <span class="hero__badge">
+        <lucide-icon [img]="Sparkles" [size]="14" aria-hidden="true" />
+        Winter 2026 Curated Collection
+      </span>
+      <h1 class="hero__title">Elevated essentials designed for modern living.</h1>
+      <p class="hero__subtitle">
+        Discover precision audio, technical apparel, and architectural home goods — backed by fast
+        shipping, transparent pricing, and a 2-year warranty.
+      </p>
+      <div class="hero__actions">
+        <a routerLink="/products" class="btn btn--accent btn--lg">
+          Shop Collection
+          <lucide-icon [img]="ArrowRight" [size]="18" aria-hidden="true" />
+        </a>
+        <a
+          routerLink="/products"
+          [queryParams]="{ tag: 'special-offer' }"
+          class="btn btn--outline btn--lg hero__secondary-btn"
+        >
+          View Special Offers
+        </a>
+      </div>
+
+      <div class="hero__stats">
+        <div>
+          <strong>24k+</strong>
+          <span>Happy Customers</span>
+        </div>
+        <div>
+          <strong>4.9/5</strong>
+          <span>Average Rating</span>
+        </div>
+        <div>
+          <strong>48h</strong>
+          <span>Express Dispatch</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero__visual">
+      <div class="hero__card">
+        <img
+          src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=80"
+          alt="Aether Pro ANC Wireless Headphones featured spotlight"
+          appImageFallback
+          class="hero__img"
+        />
+        <div class="hero__card-overlay">
+          <span class="hero__card-tag">Featured Flagship</span>
+          <h2>Aether Pro ANC Headphones</h2>
+          <p>Now $279 · Save $70 this week</p>
+          <a routerLink="/products/aether-pro-anc-wireless-headphones" class="hero__card-link">
+            Explore Product <lucide-icon [img]="ArrowRight" [size]="14" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Promotional Value Props -->
+<section class="trust-strip" aria-label="Store guarantees">
+  <div class="container trust-strip__grid">
+    <div class="trust-item">
+      <lucide-icon [img]="Truck" [size]="22" class="trust-item__icon" aria-hidden="true" />
+      <div>
+        <h3>Free Shipping</h3>
+        <p>Complimentary standard shipping on orders $120+</p>
+      </div>
+    </div>
+    <div class="trust-item">
+      <lucide-icon [img]="RotateCcw" [size]="22" class="trust-item__icon" aria-hidden="true" />
+      <div>
+        <h3>30-Day Returns</h3>
+        <p>Hassle-free exchanges and prepaid return labels</p>
+      </div>
+    </div>
+    <div class="trust-item">
+      <lucide-icon [img]="ShieldCheck" [size]="22" class="trust-item__icon" aria-hidden="true" />
+      <div>
+        <h3>2-Year Warranty</h3>
+        <p>Full coverage across electronics and hardware</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+@if (productsStore.error()) {
+  <section class="container page-section">
+    <app-error-state [message]="productsStore.error()!" (retry)="reload()" />
+  </section>
+} @else {
+  <!-- Featured Categories -->
+  <section class="container page-section">
+    <div class="section-header">
+      <div>
+        <span class="section-header__eyebrow">Browse by Department</span>
+        <h2 class="section-header__title">Featured Categories</h2>
+      </div>
+      <a routerLink="/products" class="section-link">
+        View all products <lucide-icon [img]="ArrowRight" [size]="16" aria-hidden="true" />
+      </a>
+    </div>
+
+    <div class="categories-grid">
+      @for (cat of productsStore.categories(); track cat.id) {
+        <a
+          routerLink="/products"
+          [queryParams]="{ category: cat.id }"
+          class="category-card"
+        >
+          <img
+            [src]="cat.imageUrl"
+            [alt]="cat.name"
+            appImageFallback
+            loading="lazy"
+            class="category-card__img"
+          />
+          <div class="category-card__overlay">
+            <h3>{{ cat.name }}</h3>
+            <span>{{ cat.productCount ?? 0 }} products</span>
+          </div>
+        </a>
+      }
+    </div>
+  </section>
+
+  <!-- Best Sellers -->
+  <section class="container page-section">
+    <div class="section-header">
+      <div>
+        <span class="section-header__eyebrow">Customer Favorites</span>
+        <h2 class="section-header__title">Best-Selling Products</h2>
+      </div>
+      <a routerLink="/products" [queryParams]="{ tag: 'bestseller' }" class="section-link">
+        See all best sellers <lucide-icon [img]="ArrowRight" [size]="16" aria-hidden="true" />
+      </a>
+    </div>
+
+    @if (productsStore.loading() && productsStore.bestSellers().length === 0) {
+      <app-skeleton-loader [count]="4" />
+    } @else {
+      <div class="products-grid">
+        @for (product of productsStore.bestSellers(); track product.id) {
+          <app-product-card [product]="product" />
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Special Offers Promo Banner -->
+  <section class="container page-section">
+    <div class="promo-banner">
+      <div class="promo-banner__body">
+        <span class="promo-banner__eyebrow">Limited Time Offer</span>
+        <h2>Save up to 20% on curated flagship gear</h2>
+        <p>
+          Stack seasonal markdowns with promo code <strong>SPHERE25</strong> for $25 off orders
+          over $150 or <strong>WELCOME10</strong> for 10% off $50+.
+        </p>
+      </div>
+      <a
+        routerLink="/products"
+        [queryParams]="{ tag: 'special-offer' }"
+        class="btn btn--accent btn--lg"
+      >
+        Shop Deals
+        <lucide-icon [img]="ArrowRight" [size]="18" aria-hidden="true" />
+      </a>
+    </div>
+  </section>
+
+  <!-- Trending Products -->
+  <section class="container page-section">
+    <div class="section-header">
+      <div>
+        <span class="section-header__eyebrow">Most Viewed This Week</span>
+        <h2 class="section-header__title">Trending Now</h2>
+      </div>
+      <a routerLink="/products" [queryParams]="{ tag: 'trending' }" class="section-link">
+        Explore trending <lucide-icon [img]="ArrowRight" [size]="16" aria-hidden="true" />
+      </a>
+    </div>
+
+    @if (productsStore.loading() && productsStore.trending().length === 0) {
+      <app-skeleton-loader [count]="4" />
+    } @else {
+      <div class="products-grid">
+        @for (product of productsStore.trending(); track product.id) {
+          <app-product-card [product]="product" />
+        }
+      </div>
+    }
+  </section>
+
+  <!-- New Arrivals (Deferred on Viewport) -->
+  <section class="container page-section">
+    <div class="section-header">
+      <div>
+        <span class="section-header__eyebrow">Just Landed</span>
+        <h2 class="section-header__title">New Arrivals</h2>
+      </div>
+      <a routerLink="/products" [queryParams]="{ tag: 'new-arrival' }" class="section-link">
+        Shop new arrivals <lucide-icon [img]="ArrowRight" [size]="16" aria-hidden="true" />
+      </a>
+    </div>
+
+    @defer (on viewport) {
+      <div class="products-grid">
+        @for (product of productsStore.newArrivals(); track product.id) {
+          <app-product-card [product]="product" />
+        }
+      </div>
+    } @placeholder {
+      <app-skeleton-loader [count]="4" />
+    }
+  </section>
+
+  <!-- Special Offers Grid -->
+  <section class="container page-section">
+    <div class="section-header">
+      <div>
+        <span class="section-header__eyebrow">Seasonal Markdowns</span>
+        <h2 class="section-header__title">Special Offers</h2>
+      </div>
+      <a routerLink="/products" [queryParams]="{ tag: 'special-offer' }" class="section-link">
+        All offers <lucide-icon [img]="ArrowRight" [size]="16" aria-hidden="true" />
+      </a>
+    </div>
+
+    <div class="products-grid">
+      @for (product of productsStore.specialOffers(); track product.id) {
+        <app-product-card [product]="product" />
+      }
+    </div>
+  </section>
+}
+
+<!-- Newsletter -->
+<section class="container page-section">
+  <div class="newsletter">
+    <div class="newsletter__icon" aria-hidden="true">
+      <lucide-icon [img]="Mail" [size]="28" />
+    </div>
+    <h2>Get 10% off your first order</h2>
+    <p>Join 24,000+ subscribers for early product drops, design stories, and member-only offers.</p>
+
+    @if (subscribed()) {
+      <div class="newsletter__success" role="status">
+        <lucide-icon [img]="CheckCircle2" [size]="18" aria-hidden="true" />
+        <span>You're on the list! Use code <strong>WELCOME10</strong> at checkout.</span>
+      </div>
+    } @else {
+      <form class="newsletter__form" (ngSubmit)="subscribeNewsletter()" novalidate>
+        <label for="newsletter-email" class="sr-only">Email address</label>
+        <input
+          id="newsletter-email"
+          type="email"
+          [formControl]="newsletterEmail"
+          placeholder="you@example.com"
+          class="newsletter__input"
+          [class.invalid]="newsletterEmail.invalid && newsletterEmail.touched"
+        />
+        <button type="submit" class="btn btn--accent btn--lg">Subscribe</button>
+      </form>
+      @if (newsletterEmail.invalid && newsletterEmail.touched) {
+        <p class="newsletter__error" role="alert">Please enter a valid email address.</p>
+      }
+    }
+  </div>
+</section>

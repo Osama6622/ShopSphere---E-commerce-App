@@ -1,0 +1,179 @@
+<div class="announcement-bar">
+  <div class="container announcement-bar__inner">
+    <span class="announcement-bar__text">
+      <lucide-icon [img]="Sparkles" [size]="14" aria-hidden="true" />
+      Free standard shipping on orders over $120 — Use code <strong>WELCOME10</strong> for 10% off
+    </span>
+    <a routerLink="/admin" class="announcement-bar__admin">
+      <lucide-icon [img]="ShieldCheck" [size]="14" aria-hidden="true" />
+      Admin Portal
+    </a>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container site-header__main">
+    <div class="site-header__left">
+      <button
+        type="button"
+        class="icon-btn mobile-only"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation menu"
+        (click)="toggleMobileMenu()"
+      >
+        <lucide-icon [img]="mobileMenuOpen() ? X : Menu" [size]="22" />
+      </button>
+
+      <a routerLink="/" class="brand" aria-label="ShopSphere Home" (click)="closeMobileMenu()">
+        <span class="brand__mark" aria-hidden="true">S</span>
+        <span class="brand__text">Shop<span>Sphere</span></span>
+      </a>
+    </div>
+
+    <form class="header-search desktop-only" role="search" (ngSubmit)="onSearchSubmit()">
+      <label for="desktop-search" class="sr-only">Search products</label>
+      <lucide-icon [img]="Search" [size]="18" class="header-search__icon" aria-hidden="true" />
+      <input
+        id="desktop-search"
+        type="search"
+        class="header-search__input"
+        placeholder="Search headphones, apparel, home essentials..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        name="search"
+      />
+      <button type="submit" class="header-search__btn">Search</button>
+    </form>
+
+    <div class="site-header__actions">
+      <a
+        routerLink="/wishlist"
+        routerLinkActive="active"
+        class="action-btn"
+        aria-label="Wishlist"
+      >
+        <lucide-icon [img]="Heart" [size]="20" />
+        <span class="action-btn__label desktop-only">Wishlist</span>
+        @if (wishlistCount() > 0) {
+          <span class="badge">{{ wishlistCount() }}</span>
+        }
+      </a>
+
+      <a
+        routerLink="/cart"
+        routerLinkActive="active"
+        class="action-btn"
+        aria-label="Shopping cart"
+      >
+        <lucide-icon [img]="ShoppingBag" [size]="20" />
+        <span class="action-btn__label desktop-only">Cart</span>
+        @if (cartCount() > 0) {
+          <span class="badge badge--accent">{{ cartCount() }}</span>
+        }
+      </a>
+
+      @if (authStore.isAuthenticated()) {
+        <a
+          routerLink="/profile"
+          routerLinkActive="active"
+          class="action-btn action-btn--account"
+          aria-label="My Profile"
+        >
+          <lucide-icon [img]="User" [size]="20" />
+          <span class="action-btn__label desktop-only">{{ authStore.user()?.firstName }}</span>
+        </a>
+        <button
+          type="button"
+          class="action-btn desktop-only"
+          style="border: 0; background: transparent;"
+          aria-label="Sign out"
+          (click)="signOut()"
+        >
+          <lucide-icon [img]="LogOut" [size]="18" />
+        </button>
+      } @else {
+        <a
+          routerLink="/auth/login"
+          routerLinkActive="active"
+          class="action-btn action-btn--account"
+          aria-label="Sign in"
+        >
+          <lucide-icon [img]="User" [size]="20" />
+          <span class="action-btn__label desktop-only">Sign In</span>
+        </a>
+      }
+    </div>
+  </div>
+
+  <nav class="category-nav desktop-only" aria-label="Primary categories">
+    <div class="container category-nav__inner">
+      <a
+        routerLink="/products"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="category-nav__link"
+      >
+        All Products
+      </a>
+      @for (cat of categories; track cat.id) {
+        <a
+          routerLink="/products"
+          [queryParams]="{ category: cat.id }"
+          class="category-nav__link"
+        >
+          {{ cat.name }}
+        </a>
+      }
+      <a
+        routerLink="/products"
+        [queryParams]="{ tag: 'special-offer' }"
+        class="category-nav__link category-nav__link--accent"
+      >
+        Special Offers
+      </a>
+    </div>
+  </nav>
+
+  @if (mobileMenuOpen()) {
+    <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-label="Mobile navigation">
+      <form class="header-search" role="search" (ngSubmit)="onSearchSubmit()">
+        <label for="mobile-search" class="sr-only">Search products</label>
+        <lucide-icon [img]="Search" [size]="18" class="header-search__icon" aria-hidden="true" />
+        <input
+          id="mobile-search"
+          type="search"
+          class="header-search__input"
+          placeholder="Search products..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          name="mobileSearch"
+        />
+        <button type="submit" class="header-search__btn">Go</button>
+      </form>
+
+      <nav class="mobile-drawer__nav" aria-label="Mobile categories">
+        <a routerLink="/" class="mobile-drawer__link" (click)="closeMobileMenu()">Home</a>
+        <a routerLink="/products" class="mobile-drawer__link" (click)="closeMobileMenu()">
+          All Products
+        </a>
+        @for (cat of categories; track cat.id) {
+          <a
+            routerLink="/products"
+            [queryParams]="{ category: cat.id }"
+            class="mobile-drawer__link"
+            (click)="closeMobileMenu()"
+          >
+            {{ cat.name }}
+          </a>
+        }
+        <a routerLink="/profile" class="mobile-drawer__link" (click)="closeMobileMenu()">
+          My Profile
+        </a>
+        <a routerLink="/admin" class="mobile-drawer__link" (click)="closeMobileMenu()">
+          Admin Dashboard
+        </a>
+      </nav>
+    </div>
+  }
+</header>

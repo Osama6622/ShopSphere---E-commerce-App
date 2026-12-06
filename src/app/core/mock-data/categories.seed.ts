@@ -1,0 +1,58 @@
+import { Category } from '../models';
+
+export const SEED_CATEGORIES: Category[] = [
+  {
+    id: 'cat-electronics',
+    slug: 'electronics',
+    name: 'Electronics',
+    description: 'Flagship headphones, smart wearables, and workspace audio.',
+    imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+    icon: 'headphones',
+    featured: true,
+  },
+  {
+    id: 'cat-apparel',
+    slug: 'apparel',
+    name: 'Apparel',
+    description: 'Minimalist outerwear, technical fabrics, and everyday essentials.',
+    imageUrl: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=800&q=80',
+    icon: 'shirt',
+    featured: true,
+  },
+  {
+    id: 'cat-footwear',
+    slug: 'footwear',
+    name: 'Footwear',
+    description: 'Engineered sneakers, trail runners, and modern leather classics.',
+    imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80',
+    icon: 'footprints',
+    featured: true,
+  },
+  {
+    id: 'cat-home',
+    slug: 'home-living',
+    name: 'Home & Living',
+    description: 'Architectural lighting, ceramic tableware, and cozy textiles.',
+    imageUrl: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80',
+    icon: 'lamp',
+    featured: true,
+  },
+  {
+    id: 'cat-accessories',
+    slug: 'accessories',
+    name: 'Accessories',
+    description: 'Travel backpacks, chronographs, and precision everyday carry.',
+    imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+    icon: 'watch',
+    featured: true,
+  },
+  {
+    id: 'cat-fitness',
+    slug: 'fitness-wellness',
+    name: 'Fitness & Wellness',
+    description: 'Recovery gear, insulated hydration, and smart training essentials.',
+    imageUrl: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80',
+    icon: 'dumbbell',
+    featured: true,
+  },
+];
