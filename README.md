@@ -31,9 +31,7 @@
 - **Authentication & RBAC (`/auth/*`)**: Login, Registration, Forgot Password, and Reset Password flows with Reactive Forms validation, password visibility toggles, custom password strength/match validators, and functional route guards (`authGuard`, `guestGuard`, `adminGuard`).
 - **5-Step Checkout (`/checkout`)**: Shipping information (with saved-address quick fill), delivery method selection with live shipping recalculation, simulated payment authorization (Demo Card, PayPal, Apple Pay, Cash on Delivery), order review with coupon support, and order confirmation.
 - **Customer Profile & Orders (`/profile`, `/orders`, `/orders/:id`)**: Personal details editor, saved addresses CRUD with default selection, order history list, and detailed order breakdown views.
-
-### Planned / Next Milestone
-- **Admin Dashboard (`/admin`)**: Role-protected administrative shell with KPI overview, responsive SVG revenue charts, products & categories CRUD, order status management, and customer directory.
+- **Admin Dashboard (`/admin/*`)**: Role-protected (`adminGuard`) console with KPI cards, responsive SVG monthly revenue chart, order status distribution, low-stock alerts, products & categories CRUD modals (`cdkTrapFocus`), live order status management, and searchable customer directory.
 
 ---
 

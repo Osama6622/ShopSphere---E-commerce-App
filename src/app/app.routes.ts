@@ -1,8 +1,15 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth.guards';
+import { adminGuard, authGuard } from './core/guards/auth.guards';
+import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 
 export const routes: Routes = [
+  {
+    path: 'admin',
+    component: AdminLayoutComponent,
+    canActivate: [adminGuard],
+    loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
+  },
   {
     path: '',
     component: MainLayoutComponent,
