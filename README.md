@@ -63,6 +63,7 @@ Explore the live deployed application directly at **[https://shopsphere-neon-nu.
 | **Shopping Cart** | `/cart` | Free-shipping tracker, coupon engine, live totals |
 | **Multi-Step Checkout** | `/checkout` | 5-step guided checkout with simulated payment & confirmation |
 | **Customer Profile** | `/profile` | Profile editor, saved addresses, order history |
+| **Admin Dashboard** | `/admin` | KPI overview, SVG revenue chart, products/categories CRUD, order status & customers |
 
 *(Tip: Add captured screenshots into `docs/screenshots/` and link them here for your GitHub portfolio.)*
 
@@ -111,13 +112,13 @@ ShopSphere/
         │   ├── mock-data/          # Seed products, categories, coupons, orders, users
         │   ├── models/             # Strongly typed domain interfaces
         │   └── services/           # ApiClient, CatalogApi, OrdersApi, Storage, Notification, Loading, Seo
-        ├── state/                  # ProductsStore, CartStore, WishlistStore, AuthStore, ProfileStore, OrdersStore
+        ├── state/                  # ProductsStore, CartStore, WishlistStore, AuthStore, ProfileStore, OrdersStore, AdminStore
         ├── shared/
         │   ├── components/         # ProductCard, RatingStars, Pagination, QuantitySelector, Breadcrumbs, Toast, Empty/Error/Skeleton
         │   ├── directives/         # ImageFallbackDirective
         │   ├── pipes/              # CurrencyFormatPipe, TruncatePipe
         │   └── utils/              # cart-calculations.util.ts, validators.util.ts
-        ├── layout/                 # HeaderComponent, FooterComponent, MainLayoutComponent
+        ├── layout/                 # HeaderComponent, FooterComponent, MainLayoutComponent, AdminLayoutComponent
         └── features/
             ├── home/
             ├── products/
@@ -127,7 +128,8 @@ ShopSphere/
             ├── checkout/
             ├── authentication/
             ├── profile/
-            └── orders/
+            ├── orders/
+            └── admin/              # Dashboard, Products CRUD, Categories CRUD, Orders, Customers
 ```
 
 ---
@@ -242,7 +244,6 @@ Current test coverage includes:
 
 ## 12. Future Improvements
 
-- **Admin Dashboard (`/admin`)**: Full sales analytics with SVG charts, product & category CRUD modals, live order status updates, and customer directory.
 - **Backend Integration**: Connect to a Node.js/NestJS or .NET REST API with HTTP-only cookie authentication and Stripe PaymentIntents.
 - **Product Reviews Submission**: Allow verified buyers to submit new ratings and written reviews.
 - **Internationalization (i18n) & Multi-Currency**: Dynamic locale switching and currency conversion.
